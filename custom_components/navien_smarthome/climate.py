@@ -41,6 +41,7 @@ from .const import (
     BOILER_MODE_DAY_CYCLE,
     BOILER_MODE_GOOUT,
     BOILER_MODE_HOTWATER_ONLY,
+    MGPP_HOTWATER_ONLY_MODEL_NAMES,
     BOILER_MODE_TIME_CYCLE,
     BOILER_RESERVATION_PRESET_MODELS,
     BOILER_MODE_INSIDE,
@@ -326,7 +327,11 @@ class BoilerThermostat(BoilerEntity, ClimateEntity):
             name
             for name, use, mode in _BOILER_PRESETS
             if boiler.supports(use)
-            and not (mode == BOILER_MODE_HOTWATER_ONLY and boiler.is_mgpp)
+            and not (
+                mode == BOILER_MODE_HOTWATER_ONLY
+                and boiler.is_mgpp
+                and boiler.model_name not in MGPP_HOTWATER_ONLY_MODEL_NAMES
+            )
             and not (
                 mode in (BOILER_MODE_TIME_CYCLE, BOILER_MODE_DAY_CYCLE)
                 and boiler.model_code not in BOILER_RESERVATION_PRESET_MODELS

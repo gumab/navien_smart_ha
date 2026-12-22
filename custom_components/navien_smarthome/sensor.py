@@ -471,6 +471,7 @@ def boiler_sensors(coordinator: NavienSmartCoordinator, boiler: BoilerDevice) ->
         # v0.25.0 (#29). 값의 뜻 · 배율을 NR-6x 에서만 확인했다 — NR-40D 는 열지 않는다.
         entities += [
             BoilerOperatingStateSensor(coordinator, boiler),
+            BoilerActualInsideTemperatureSensor(coordinator, boiler),
             BoilerTemperatureSensor(coordinator, boiler, "supplyTemperature", "난방수 공급 온도", measured=True),
             BoilerTemperatureSensor(coordinator, boiler, "returnTemperature", "난방수 환수 온도", measured=True),
             BoilerOutsideTemperatureSensor(coordinator, boiler),
@@ -638,6 +639,56 @@ class BoilerOperatingStateSensor(BoilerEntity, SensorEntity):
     def native_value(self) -> str | None:
         boiler = self.boiler
         return None if boiler is None else boiler.operating_state
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """(포크 gumab) 뜻을 다 모르는 원본 값을 그대로 싣는다 — 기록을 쌓아 뜻을 맞춰 보려고.
+        예: `specialFunctionStatus` 가 보일러 자체 동파방지 때 바뀌는지."""
+        boiler = self.boiler
+        if boiler is None:
+            return None
+        return {f"raw_{k}": boiler.status.get(k) for k in RAW_STATUS_KEYS if k in boiler.status}
+
+
+# (포크 gumab) 운전 상태 엔티티 속성으로 싣는 원본 키
+RAW_STATUS_KEYS = (
+    "operationMode",
+    "operationBusy",
+    "specialFunctionStatus",
+    "supplyReturnType",
+    "supplyTemperature",
+    "returnTemperature",
+    "DHWUse",
+    "DHWUseSustained",
+    "heatFlowRate",
+    "DHWInternalFlowRate",
+    "errorCode",
+    "subErrorCode",
+    "faultStatus1",
+    "faultStatus2",
+    "command",
+)
+
+
+class BoilerActualInsideTemperatureSensor(BoilerEntity, SensorEntity):
+    """(포크 gumab) 실내조절기 온도 0.1℃ 단위. `actualInsideTemperature` ×10
+    (NR-60DS 2026-12-22: `insideTemperature` 16(=8.0℃, 0.5℃ 단위)일 때 80). 값이 없으면 None."""
+
+    _attr_name = "실내 온도 (0.1)"
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator: NavienSmartCoordinator, boiler: BoilerDevice) -> None:
+        super().__init__(coordinator, boiler)
+        self._attr_unique_id = f"{boiler.device_id}_boiler_actual_inside_temperature"
+
+    @property
+    def native_value(self) -> float | None:
+        boiler = self.boiler
+        if boiler is None or "actualInsideTemperature" not in boiler.status:
+            return None
+        return boiler.tenth("actualInsideTemperature")
 
 
 class BoilerHumiditySensor(BoilerEntity, SensorEntity):

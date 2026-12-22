@@ -206,6 +206,10 @@ BOILER_CMD_HOTWATER: Final = ("hotwater-temperature", 33554443)
 # 온수전용 (v0.28.2, #35). 앱이 지금 온수 설정값을 param 에 싣는다 — Use 2 면 소수, 아니면 정수
 # (`SmartTokControlFragment` 3711, `ControlRequestMode.ONLY_HOTWATER`).
 BOILER_CMD_HOTWATER_ONLY: Final = ("only-hotwater", 33554442)
+# (포크 gumab) NR-6x 가운데 온수전용이 외출과 **다른 모드**로 확인된 기종. NR-60DS(기름 LST-17K)에서
+# 앱으로 온수전용을 고르면 `operationMode` 10 이 오고, 외출은 4 다 (2026-12-22 실측). 이 기종만
+# 온수전용 프리셋을 연다. 명령은 NR-35D · NR-40D 와 같은 `only-hotwater` 를 보낸다.
+MGPP_HOTWATER_ONLY_MODEL_NAMES: Final = frozenset({"NR-60DS"})
 # 반복예약 · 24시간예약 (v0.30.0 베타, #37). 앱 탭을 누르면 지금 저장된 값을 그대로 싣는다
 # (`SmartTokControlFragment` recursive_rsv_tab · rsv_24h_tab). 반복예약은 [시, 분],
 # 24시간예약은 NR-30D · NR-35D 만 [24자리 시간표] (`"000001000…"`, 켤 시간이 1).
