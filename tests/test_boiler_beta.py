@@ -279,7 +279,9 @@ def thermostat(boiler: BoilerDevice) -> BoilerThermostat:
 
 t = thermostat(b20)
 r.ok(t._presets == ["온돌난방"], f"지원하는 모드만 프리셋으로: {t._presets}")
-r.ok(t.target_temperature == 40.0 and t.current_temperature == 22.5, "온돌 40℃ · 실내 22.5℃")
+r.ok(t.target_temperature == 40.0 and t.current_temperature == b20.value("supplyTemperature")
+     and t.extra_state_attributes["inside_temperature"] == 22.5,
+     "온돌 40℃ · 현재 온도는 난방수 공급(포크), 실내 22.5℃는 속성")
 r.ok((t.min_temp, t.max_temp) == (30.0, 65.0) and t.target_temperature_step == 0.5,
      "온돌 범위 · 간격 0.5℃ — ondolUse 2 (앱과 같다, #29 v0.28.1)")
 r.ok(t.preset_mode == "온돌난방" and t.hvac_mode == "heat", "지금 모드")
