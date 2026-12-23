@@ -395,16 +395,8 @@ class BoilerThermostat(BoilerEntity, ClimateEntity):
 
     @property
     def current_temperature(self) -> float | None:
-        """(포크 gumab) 목표와 같은 종류의 값을 보인다. 온돌·온수전용은 목표가 물 온도라
-        난방수 공급 온도(NR-6x 만 옴), 그 밖은 실내 온도. 공급 온도가 없으면 실내 온도."""
         boiler = self.boiler
-        if boiler is None:
-            return None
-        if boiler.operation_mode in (BOILER_MODE_ONDOL, BOILER_MODE_HOTWATER_ONLY):
-            supply = boiler.value("supplyTemperature")
-            if supply is not None:
-                return supply
-        return boiler.value("insideTemperature")
+        return None if boiler is None else boiler.value("insideTemperature")
 
     @property
     def target_temperature(self) -> float | None:
@@ -437,13 +429,7 @@ class BoilerThermostat(BoilerEntity, ClimateEntity):
         boiler = self.boiler
         if boiler is None:
             return None
-        # (포크 gumab) 현재 온도가 모드에 따라 바뀌므로 둘 다 늘 싣는다
-        return {
-            "operation_mode": boiler.mode_name(boiler.operation_mode),
-            "beta": True,
-            "inside_temperature": boiler.value("insideTemperature"),
-            "supply_temperature": boiler.value("supplyTemperature"),
-        }
+        return {"operation_mode": boiler.mode_name(boiler.operation_mode), "beta": True}
 
     def _require(self) -> BoilerDevice:
         boiler = self.boiler
